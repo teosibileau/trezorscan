@@ -30,6 +30,24 @@ cd trezorscan
 uv sync
 ```
 
+## Use your own node
+
+`check` defaults to public mempool.space so it works out of the box, but the whole point of the audit is to stop leaking key material, and a public server is a leak of its own. Run it against an Esplora API on top of your own Bitcoin node.
+
+Why:
+
+- **Privacy.** A public server sees every address you look up, from the same IP, seconds apart. That is your whole wallet, clustered and tied to your connection, handed to a third party. The same applies to Trezor Suite and Sparrow: on their default backends they send your xpubs or addresses to Trezor's servers or to public Electrum servers.
+- **xpubs are what a quantum attacker needs.** An xpub reveals every public key of its account. A destination account whose xpub was only ever seen by your own node keeps its keys off every server; one opened on a default backend does not.
+- **Trust.** The verdicts are only as good as the data. Your own node validates the chain itself; a remote server could be wrong, stale or lying, and a missing UTXO would show up here as "safe" or "empty".
+- **Rate limits.** mempool.space throttles hard. Your own instance answers as fast as you ask (`--delay` defaults to 0 off mempool.space), so a full check takes under a minute instead of several.
+
+How:
+
+- **Node-in-a-box** (Umbrel, Start9, RaspiBlitz, myNode): install the mempool app. Its API is usually at `http://<host>:<port>/api`.
+- **Bitcoin Core you run yourself:** add [electrs](https://github.com/romanz/electrs) in its Esplora flavour ([Blockstream/electrs](https://github.com/Blockstream/electrs)) or a self-hosted [mempool](https://github.com/mempool/mempool) backend.
+- **Wallets:** point Trezor Suite (Settings > Coins > Bitcoin > custom backend) and Sparrow (Preferences > Server) at the same node before opening new accounts or sweeping.
+- **No node yet:** reaching mempool.space over Tor hides your IP, but the server still sees and can link every address you query. It is a stopgap, not a substitute.
+
 ## Usage
 
 ```bash
@@ -48,7 +66,7 @@ Run `uv run trezorscan <command> --help` for every option.
 
 ### check
 
-- `--esplora URL` (or `ESPLORA_URL`) is the Esplora API to query. The default, public mempool.space, sees every address you look up and rate-limits hard: prefer your own node (mempool, electrs/esplora).
+- `--esplora URL` (or `ESPLORA_URL`) is the Esplora API to query. The default is public mempool.space; see [Use your own node](#use-your-own-node).
 - `--delay S` waits between lookups. Defaults to 1 second on mempool.space and 0 elsewhere. Rate-limit responses are retried with backoff.
 - Every lookup is appended to `xpubs.cache.jsonl`. Interrupt it and run the same command again to resume. `--fresh` discards the cache; use it when coins have moved since.
 - `-q` prints only the exposed addresses and the summary.
