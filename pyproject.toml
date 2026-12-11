@@ -1,0 +1,27 @@
+[project]
+name = "trezorscan"
+version = "0.1.0"
+description = "Find bitcoin on a Trezor exposed to future quantum attacks and plan how to move it"
+readme = "README.md"
+authors = [
+    { name = "Teofilo Sibileau", email = "teo.sibileau@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "click>=8.5.1",
+    "embit>=0.8.0",
+    "requests>=2.34.2",
+    "trezor>=0.20.2",
+]
+
+[project.scripts]
+trezorscan = "trezorscan:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
